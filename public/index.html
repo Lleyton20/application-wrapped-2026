@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Application Wrapped 2026</title><meta name="description" content="Your job search, wrapped. Turn applications, interviews and offers into a shareable year-in-review.">
+<link rel="stylesheet" href="/styles.css"></head><body>
+<header><div class="brand">🎁 Application Wrapped <span>2026</span></div><a href="https://www.netlify.com/unwrapped/" target="_blank" rel="noreferrer">Netlify Unwrapped · Track 2</a></header>
+<main>
+<section class="hero"><p class="eyebrow">YEAR IN REVIEW · FOR JOB SEEKERS</p><h1>Your job search,<br><em>wrapped.</em></h1>
+<p class="sub">Rejections, referrals, interviews, offers — the whole grind, turned into a card worth sharing. Enter your numbers or import them. Save it to Netlify Database and share one link.</p>
+<div class="actions"><button id="demoBtn" class="primary">See demo Wrapped</button><button id="ownBtn">Use my numbers ↓</button></div>
+<p class="note" id="modeNote">Demo data is clearly labeled. Your numbers stay in your browser until you choose “Save & share”.</p></section>
+
+<section class="grid">
+<div class="card" id="card" aria-live="polite"></div>
+<div class="panel" id="editor">
+<h2>Your 2026 numbers</h2>
+<form id="form">
+<label>Name<input name="name" maxlength="60" placeholder="Your name"></label>
+<div class="nums">
+<label>Applications<input name="applications" type="number" min="0" value="0"></label>
+<label>Responses<input name="responses" type="number" min="0" value="0"></label>
+<label>Interviews<input name="interviews" type="number" min="0" value="0"></label>
+<label>Offers<input name="offers" type="number" min="0" value="0"></label>
+<label>Rejections<input name="rejections" type="number" min="0" value="0"></label>
+<label>Referrals<input name="referrals" type="number" min="0" value="0"></label>
+<label>Months searching<input name="months" type="number" min="1" max="36" value="6"></label>
+</div>
+<label>Top role chased<input name="topRole" placeholder="Software Engineering Intern"></label>
+<label>Dream company<input name="dreamCompany" placeholder="The one that says yes"></label>
+<label>Proudest moment<input name="proud" maxlength="180" placeholder="Shipped something real"></label>
+<label>Hardest lesson<input name="lesson" maxlength="180" placeholder="Fresh postings beat stale ones"></label>
+</form>
+<details><summary>Import JSON / CSV</summary>
+<p>Paste <code>{"applications":120,"interviews":9,"offers":1}</code> or a CSV with those headers.</p>
+<textarea id="importText" rows="4" placeholder='{"name":"Ada","applications":120,"responses":30,"interviews":9,"offers":1,"rejections":80,"referrals":5,"months":7}'></textarea>
+<button id="importBtn">Import</button> <span id="importMsg"></span></details>
+<div class="actions wrap">
+<button id="saveBtn" class="primary">Save & share (Netlify Database)</button>
+<button id="pngBtn">Download PNG card</button>
+<button id="copyBtn">Copy summary</button>
+</div><p class="note" id="saveMsg"></p>
+</div></section>
+<section class="how"><h2>How it works</h2><div class="cols">
+<div><b>1 · Add numbers</b><p>Manual entry or JSON/CSV import. No account, no scraping.</p></div>
+<div><b>2 · Get your persona</b><p>Deterministic stats: response, interview and offer rates — computed in code, never invented.</p></div>
+<div><b>3 · Save & share</b><p>“Save & share” stores your Wrapped in <b>Netlify Database</b> (Postgres) via a Netlify Function and returns a shareable <code>?id=</code> link. Locally, it falls back to your browser and says so.</p></div>
+</div></section>
+</main><footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Powered by Netlify Database · #NetlifyUnwrapped</footer>
+<canvas id="canvas" width="1080" height="1350" hidden></canvas>
+<script type="module" src="/app.js"></script></body></html>

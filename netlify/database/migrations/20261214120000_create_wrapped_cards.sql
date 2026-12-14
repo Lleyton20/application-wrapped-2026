@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS wrapped_cards (
+  id TEXT PRIMARY KEY,
+  payload JSONB NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);

@@ -1,0 +1,11 @@
+{
+  "name": "application-wrapped-2026",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Your job search, wrapped — a shareable year-in-review for job seekers, powered by Netlify Database.",
+  "author": "Lleyton Magama",
+  "scripts": { "test": "node --test", "dev": "npx --yes serve public -l 4173" },
+  "dependencies": { "@netlify/database": "latest" },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,17 @@
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#07140f;color:#f2fff8}
+header{display:flex;justify-content:space-between;padding:18px 5vw;border-bottom:1px solid #ffffff22}header a{color:#7ef0c1}.brand{font-weight:800}.brand span{color:#00dc82}
+main{padding:0 5vw 60px}.hero{padding:64px 0 36px;max-width:900px}.eyebrow{color:#00dc82;letter-spacing:.18em;font-weight:700}
+h1{font-size:clamp(48px,9vw,104px);line-height:.92;margin:12px 0}h1 em{color:#00dc82;font-style:normal}.sub{font-size:20px;color:#c9e8d8;max-width:680px}
+button{background:#123528;color:#fff;border:1px solid #00dc8266;padding:13px 20px;border-radius:999px;font-weight:700;cursor:pointer}button:hover{transform:translateY(-1px)}.primary{background:#00dc82;color:#042417;border:0}
+.actions{display:flex;gap:12px;margin:24px 0;flex-wrap:wrap}.note{color:#9fc7b2;font-size:14px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(160deg,#00dc82,#0aa6ff 55%,#7c3aed);color:#04150d;border-radius:28px;padding:34px;min-height:620px;box-shadow:0 30px 80px #0008}
+.card .tag{display:inline-block;background:#04150d;color:#7ef0c1;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.12em}
+.card h2{font-size:44px;margin:18px 0 4px}.persona{font-size:24px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:26px 0}.stat{background:#ffffffcc;border-radius:18px;padding:16px}.stat b{font-size:34px;display:block}.stat span{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.card li{margin:10px 0;font-size:17px}.quote{background:#04150d;color:#eafff3;border-radius:18px;padding:18px;margin-top:20px}
+.panel{background:#0d241b;border:1px solid #ffffff22;border-radius:28px;padding:28px}label{display:block;margin:12px 0;font-weight:650}
+input,textarea{width:100%;margin-top:6px;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#07140f;color:#fff}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}details{margin:18px 0}code{color:#7ef0c1}
+.how{margin-top:56px}.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.cols div{background:#0d241b;border-radius:20px;padding:22px}footer{padding:28px 5vw;border-top:1px solid #ffffff22;color:#9fc7b2}
