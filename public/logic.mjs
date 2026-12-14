@@ -11,10 +11,10 @@ export const REAL_SAMPLE = { name:"A Real 2026 Search", applications:63, respons
   lesson:"Fresh postings and eligibility pre-checks beat spraying stale listings", sample:true };
 
 export const TRACKS = [
-  { key:"swe", label:"Software Eng.", color:"#00dc82" },
-  { key:"ml", label:"ML / AI", color:"#7c3aed" },
-  { key:"ds", label:"Data Science", color:"#0aa6ff" },
-  { key:"security", label:"Security", color:"#ffb020" },
+  { key:"swe", label:"Software Eng.", color:"#18c98f" },
+  { key:"ml", label:"ML / AI", color:"#0b7a5c" },
+  { key:"ds", label:"Data Science", color:"#35d6a6" },
+  { key:"security", label:"Security", color:"#63e6be" },
 ];
 const n=(v,max=100000)=>{const x=Math.floor(Number(v));return Number.isFinite(x)?Math.min(max,Math.max(0,x)):0};
 const s=(v,max=120)=>String(v??"").trim().slice(0,max);
@@ -165,16 +165,16 @@ export function compareToAverage(c){
 export function buildSlides(raw){
   const c=raw.trackShares?raw:compute(raw), a=archetypeFor(c), p=predict2027(c);
   const slides=[
-    {kicker:"APPLICATION WRAPPED 2026",title:`${c.name}, your year in applications`,big:String(c.applications),unit:"applications sent",body:c.sample?"A real search, anonymized. Outcomes still pending — the effort is not.":"Every one of them was a decision to try again.",accent:"#00dc82"},
-    {kicker:"THE FUNNEL",title:"Where the year narrowed",big:`${c.responseRate}%`,unit:"response rate",body:`${c.applications} applied → ${c.responses} responses → ${c.interviews} interviews → ${c.offers} offers.`,accent:"#0aa6ff"},
+    {kicker:"APPLICATION WRAPPED 2026",title:`${c.name}, your year in applications`,big:String(c.applications),unit:"applications sent",body:c.sample?"A real search, anonymized. Outcomes still pending — the effort is not.":"Every one of them was a decision to try again.",accent:"#18c98f"},
+    {kicker:"THE FUNNEL",title:"Where the year narrowed",big:`${c.responseRate}%`,unit:"response rate",body:`${c.applications} applied → ${c.responses} responses → ${c.interviews} interviews → ${c.offers} offers.`,accent:"#35d6a6"},
   ];
   if(c.topTrack)slides.push({kicker:"YOUR TRACKS",title:`${c.topTrack.label} ran your year`,big:`${c.topTrack.share}%`,unit:`of tracked applications (${c.topTrack.count})`,body:c.trackShares.filter(t=>t.count).map(t=>`${t.label} ${t.count}`).join(" · "),accent:c.topTrack.color});
   slides.push(
-    {kicker:"BUSIEST DAY",title:c.bestDay>=40?"One day. That many applications.":"Your biggest push",big:String(c.bestDay||c.perMonth),unit:c.bestDay?"applications in a single day":"applications per month",body:c.streak>1?`Plus a ${c.streak}-day applying streak. Momentum is a feature.`:"Fresh postings, checked one by one. No spray-and-pray.",accent:"#ffb020"},
-    {kicker:"YOUR ARCHETYPE",title:`${a.emoji} ${a.name}`,big:a.name,unit:"2026 personality",body:`${a.blurb} Strength: ${a.strength}. Watch out: ${a.watchout}`,accent:"#7c3aed"},
-    {kicker:"VS THE AVERAGE SEEKER",title:`Top ${100-c.percentile}% by volume`,big:`${c.percentile}th`,unit:"percentile (illustrative benchmark)",body:`Typical seeker: ~${AVERAGE.applications} applications. You: ${c.applications}.`,accent:"#00dc82"},
-    {kicker:"2027 PREDICTION",title:"If the pace holds…",big:String(p.projectedInterviews),unit:"projected interviews in 6 months",body:`${p.projectedApplications} more applications → ~${p.projectedOffers} offer${p.projectedOffers===1?"":"s"}. ${p.note}`,accent:"#0aa6ff"},
-    {kicker:"SHARE IT",title:"Your search deserves witnesses",big:"#NetlifyUnwrapped",unit:"Application Wrapped 2026",body:c.lesson||"Keep going.",accent:"#7c3aed"},
+    {kicker:"BUSIEST DAY",title:c.bestDay>=40?"One day. That many applications.":"Your biggest push",big:String(c.bestDay||c.perMonth),unit:c.bestDay?"applications in a single day":"applications per month",body:c.streak>1?`Plus a ${c.streak}-day applying streak. Momentum is a feature.`:"Fresh postings, checked one by one. No spray-and-pray.",accent:"#63e6be"},
+    {kicker:"YOUR ARCHETYPE",title:`${a.emoji} ${a.name}`,big:a.name,unit:"2026 personality",body:`${a.blurb} Strength: ${a.strength}. Watch out: ${a.watchout}`,accent:"#0b7a5c"},
+    {kicker:"VS THE AVERAGE SEEKER",title:`Top ${100-c.percentile}% by volume`,big:`${c.percentile}th`,unit:"percentile (illustrative benchmark)",body:`Typical seeker: ~${AVERAGE.applications} applications. You: ${c.applications}.`,accent:"#18c98f"},
+    {kicker:"2027 PREDICTION",title:"If the pace holds…",big:String(p.projectedInterviews),unit:"projected interviews in 6 months",body:`${p.projectedApplications} more applications → ~${p.projectedOffers} offer${p.projectedOffers===1?"":"s"}. ${p.note}`,accent:"#35d6a6"},
+    {kicker:"SHARE IT",title:"Your search deserves witnesses",big:"#NetlifyUnwrapped",unit:"Application Wrapped 2026",body:c.lesson||"Keep going.",accent:"#0b7a5c"},
   );
   return slides;
 }
