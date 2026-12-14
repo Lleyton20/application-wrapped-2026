@@ -3,9 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Your job search, wrapped — a shareable year-in-review for job seekers, powered by Netlify Database.",
+  "description": "Your job search, wrapped \u2014 tap-through year-in-review story with archetypes, AI insights (Netlify AI Gateway) and shareable cards (Netlify Database).",
   "author": "Lleyton Magama",
-  "scripts": { "test": "node --test", "dev": "npx --yes serve public -l 4173" },
-  "dependencies": { "@netlify/database": "latest" },
-  "engines": { "node": ">=20" }
+  "scripts": {
+    "test": "node --test",
+    "dev": "npx --yes serve public -l 4173"
+  },
+  "dependencies": {
+    "@netlify/database": "latest",
+    "openai": "^7.74.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
 }

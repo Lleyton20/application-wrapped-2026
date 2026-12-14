@@ -1,15 +1,22 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Application Wrapped 2026</title><meta name="description" content="Your job search, wrapped. Turn applications, interviews and offers into a shareable year-in-review.">
+<title>Application Wrapped 2026 — Your job search, wrapped</title><meta name="description" content="Your job search, wrapped. Tap through your year: applications, tracks, archetype, percentile and a 2027 prediction. Save to Netlify Database, share one link.">
+<meta property="og:title" content="Application Wrapped 2026"><meta property="og:description" content="Your job search, wrapped — a shareable year-in-review for job seekers.">
 <link rel="stylesheet" href="/styles.css"></head><body>
 <header><div class="brand">🎁 Application Wrapped <span>2026</span></div><a href="https://www.netlify.com/unwrapped/" target="_blank" rel="noreferrer">Netlify Unwrapped · Track 2</a></header>
 <main>
 <section class="hero"><p class="eyebrow">YEAR IN REVIEW · FOR JOB SEEKERS</p><h1>Your job search,<br><em>wrapped.</em></h1>
-<p class="sub">Rejections, referrals, interviews, offers — the whole grind, turned into a card worth sharing. Enter your numbers or import them. Save it to Netlify Database and share one link.</p>
-<div class="actions"><button id="demoBtn" class="primary">See demo Wrapped</button><button id="ownBtn">Use my numbers ↓</button></div>
-<p class="note" id="modeNote">Demo data is clearly labeled. Your numbers stay in your browser until you choose “Save & share”.</p></section>
+<p class="sub">63 applications in a day. Four tracks. One archetype. Tap through a real 2026 search story, get your AI roast and 2027 prediction, then wrap your own — saved to Netlify Database, shareable with one link.</p>
+<div class="actions"><button id="storyBtn" class="primary big">▶ Play the Wrapped story</button><button id="realBtn">See the real sample</button><button id="demoBtn">Demo data</button><button id="ownBtn">Use my numbers ↓</button></div>
+<p class="note" id="modeNote">Showing a real, anonymized 2026 search (aggregate counts only, outcomes pending). Your numbers stay in your browser until you choose “Save &amp; share”.</p></section>
 
 <section class="grid">
+<div>
 <div class="card" id="card" aria-live="polite"></div>
+<div class="panel ai"><h2>🤖 AI insights &amp; the gentle roast</h2>
+<p class="note">Powered by <b>Netlify AI Gateway</b> from a Netlify Function — no API key in the browser. If the gateway is unavailable, built-in insights appear and say so.</p>
+<button id="aiBtn" class="primary">Generate my insights</button>
+<div id="aiOut" aria-live="polite"></div></div>
+</div>
 <div class="panel" id="editor">
 <h2>Your 2026 numbers</h2>
 <form id="form">
@@ -22,6 +29,15 @@
 <label>Rejections<input name="rejections" type="number" min="0" value="0"></label>
 <label>Referrals<input name="referrals" type="number" min="0" value="0"></label>
 <label>Months searching<input name="months" type="number" min="1" max="36" value="6"></label>
+<label>Longest streak (days)<input name="streak" type="number" min="0" value="0"></label>
+<label>Busiest day (apps)<input name="bestDay" type="number" min="0" value="0"></label>
+</div>
+<h3>Track breakdown</h3>
+<div class="nums">
+<label>Software Eng.<input name="swe" type="number" min="0" value="0"></label>
+<label>ML / AI<input name="ml" type="number" min="0" value="0"></label>
+<label>Data Science<input name="ds" type="number" min="0" value="0"></label>
+<label>Security<input name="security" type="number" min="0" value="0"></label>
 </div>
 <label>Top role chased<input name="topRole" placeholder="Software Engineering Intern"></label>
 <label>Dream company<input name="dreamCompany" placeholder="The one that says yes"></label>
@@ -29,20 +45,34 @@
 <label>Hardest lesson<input name="lesson" maxlength="180" placeholder="Fresh postings beat stale ones"></label>
 </form>
 <details><summary>Import JSON / CSV</summary>
-<p>Paste <code>{"applications":120,"interviews":9,"offers":1}</code> or a CSV with those headers.</p>
+<p>Paste <code>{"applications":120,"interviews":9,"offers":1,"tracks":{"swe":60,"ml":30}}</code> or a CSV with those headers.</p>
 <textarea id="importText" rows="4" placeholder='{"name":"Ada","applications":120,"responses":30,"interviews":9,"offers":1,"rejections":80,"referrals":5,"months":7}'></textarea>
 <button id="importBtn">Import</button> <span id="importMsg"></span></details>
 <div class="actions wrap">
-<button id="saveBtn" class="primary">Save & share (Netlify Database)</button>
+<button id="saveBtn" class="primary">Save &amp; share (Netlify Database)</button>
 <button id="pngBtn">Download PNG card</button>
 <button id="copyBtn">Copy summary</button>
 </div><p class="note" id="saveMsg"></p>
 </div></section>
+
+<section class="gallery"><h2>🏆 Public gallery &amp; leaderboard</h2>
+<p class="note">Saved Wraps from Netlify Database, aggregates only. Save yours to join the board.</p>
+<div id="galleryOut" class="board">Loading…</div></section>
+
 <section class="how"><h2>How it works</h2><div class="cols">
-<div><b>1 · Add numbers</b><p>Manual entry or JSON/CSV import. No account, no scraping.</p></div>
-<div><b>2 · Get your persona</b><p>Deterministic stats: response, interview and offer rates — computed in code, never invented.</p></div>
-<div><b>3 · Save & share</b><p>“Save & share” stores your Wrapped in <b>Netlify Database</b> (Postgres) via a Netlify Function and returns a shareable <code>?id=</code> link. Locally, it falls back to your browser and says so.</p></div>
+<div><b>1 · Play the story</b><p>Tap through total, funnel, tracks, busiest day, archetype, percentile and your 2027 prediction.</p></div>
+<div><b>2 · AI roast</b><p>A Netlify Function calls <b>Netlify AI Gateway</b> for insights and next moves — with an honest built-in fallback.</p></div>
+<div><b>3 · Save &amp; share</b><p>“Save &amp; share” stores your Wrapped in <b>Netlify Database</b> (Postgres) and returns a <code>?id=</code> link + a spot on the public leaderboard.</p></div>
 </div></section>
-</main><footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Powered by Netlify Database · #NetlifyUnwrapped</footer>
+</main><footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Netlify Database + AI Gateway · #NetlifyUnwrapped</footer>
+
+<div id="story" hidden role="dialog" aria-label="Wrapped story">
+<div class="story-bars" id="storyBars"></div>
+<button id="storyClose" aria-label="Close story">✕</button>
+<div class="story-slide" id="storySlide"></div>
+<div class="story-nav"><button id="storyPrev">← Back</button><button id="storyPng">Download this slide PNG</button><button id="storyNext" class="primary">Next →</button></div>
+<p class="story-hint">Tap right side / → key to advance</p>
+</div>
+<canvas id="confetti" hidden></canvas>
 <canvas id="canvas" width="1080" height="1350" hidden></canvas>
 <script type="module" src="/app.js"></script></body></html>
