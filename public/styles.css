@@ -207,3 +207,5 @@ footer{padding:30px 5vw;color:#a8d8bf;font-weight:650}
  .panel{padding:24px 20px}.story-slide{padding:34px 26px}
  .shape{display:none}h1 em{-webkit-text-stroke-width:2px}
 }
+
+.skip{position:absolute;left:-9999px;top:0;z-index:99;background:var(--green);color:#0b1020;font-weight:800;padding:.7rem 1.1rem;border-radius:0 0 14px 0}.skip:focus{left:0}

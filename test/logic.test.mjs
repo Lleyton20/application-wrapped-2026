@@ -30,3 +30,19 @@ test("insights AI parse + reject junk",()=>{const ok=parseAi('{"headline":"H","r
  assert.equal(ok.source,"ai-gateway");assert.throws(()=>parseAi("no json here"))});
 test("insights sanitize clamps",()=>{const d=sanitize({applications:-3,name:"x".repeat(200),tracks:{swe:"9"}});
  assert.equal(d.applications,0);assert.equal(d.name.length,60);assert.equal(d.tracks.swe,9)});
+test("OfferFlow CSV preset aggregates rows",()=>{
+ const csv=["company,role,status,date_applied,referral_used",
+  '"Acme, Inc.",Software Engineering Intern,Applied,2026-12-13,false',
+  "Beta,Machine Learning Intern,Technical Interview,2026-12-14,true",
+  "Gamma,Data Science Intern,Rejected,2026-12-14,false",
+  "Delta,Security Engineering Intern,Offer,2026-12-14,false"].join("\n");
+ const d=parseImport(csv);
+ assert.equal(d.applications,4);assert.equal(d.interviews,1);assert.equal(d.offers,1);
+ assert.equal(d.rejections,1);assert.equal(d.referrals,1);assert.equal(d.responses,3);
+ assert.deepEqual(d.tracks,{swe:1,ds:1,ml:1,security:1});
+ assert.equal(d.bestDay,3);assert.equal(d.streak,2)});
+test("OfferFlow JSON applications preset",()=>{
+ const d=parseImport(JSON.stringify({applications:[
+  {company:"A",role:"AI Engineer Intern",status:"Online Assessment",date_applied:"2026-12-01"},
+  {company:"B",role:"Backend Intern",status:"Applied",date_applied:"2026-12-02"}]}));
+ assert.equal(d.applications,2);assert.equal(d.responses,1);assert.equal(d.tracks.ml,1);assert.equal(d.tracks.swe,1)});

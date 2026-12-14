@@ -58,7 +58,7 @@ $("#aiBtn").onclick=async()=>{const out=$("#aiOut");out.innerHTML="<p class='not
 // --- Story mode ---
 let slides=[],slideIdx=0;
 function showSlide(i){const next=Math.max(0,Math.min(slides.length-1,i)),dir=next>=slideIdx?1:-1;slideIdx=next;const s=slides[slideIdx];
- $("#storyBars").innerHTML=slides.map((_,j)=>`<i class="${j<=slideIdx?"on":""}"></i>`).join("");
+ $("#storyBars").innerHTML=slides.map((_,j)=>`<i class="${j<=slideIdx?"on":""}"></i>`).join("");$("#storyBars").setAttribute("aria-label",`Slide ${slideIdx+1} of ${slides.length}`);
  const el=$("#storySlide");el.style.setProperty("--accent",s.accent);
  el.innerHTML=`<p class="kicker">${esc(s.kicker)}</p><h2>${esc(s.title)}</h2><div class="big">${esc(s.big)}</div><p class="unit">${esc(s.unit)}</p><p class="body">${esc(s.body)}</p>`;
  el.classList.remove("pop","pop-back");void el.offsetWidth;el.classList.add(dir>=0?"pop":"pop-back");
@@ -66,15 +66,22 @@ function showSlide(i){const next=Math.max(0,Math.min(slides.length-1,i)),dir=nex
  $("#storyNext").textContent=slideIdx===slides.length-1?"Finish 🎉":"Next →";
  if(slideIdx===slides.length-1)confetti();}
 $("#storyBtn").onclick=()=>{slides=buildSlides(current);$("#story").hidden=false;document.body.style.overflow="hidden";showSlide(0)};
-function closeStory(){$("#story").hidden=true;document.body.style.overflow=""}
+function closeStory(){$("#story").hidden=true;document.body.style.overflow="";$("#storyBtn").focus()}
 $("#storyClose").onclick=closeStory;
 $("#storyNext").onclick=()=>slideIdx===slides.length-1?closeStory():showSlide(slideIdx+1);
 $("#storyPrev").onclick=()=>showSlide(slideIdx-1);
 $("#storySlide").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();showSlide(slideIdx+(e.clientX-r.left>r.width/2?1:-1))};
 addEventListener("keydown",e=>{if($("#story").hidden)return;
- if(e.key==="ArrowRight"||e.key===" ")showSlide(slideIdx+1);
- if(e.key==="ArrowLeft")showSlide(slideIdx-1);
- if(e.key==="Escape")closeStory();});
+ if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();showSlide(slideIdx+1)}
+ else if(e.key===" "&&!/BUTTON/.test(document.activeElement?.tagName||"")){e.preventDefault();showSlide(slideIdx+1)}
+ else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();showSlide(slideIdx-1)}
+ else if(e.key==="Home"){e.preventDefault();showSlide(0)}
+ else if(e.key==="End"){e.preventDefault();showSlide(slides.length-1)}
+ else if(e.key==="Escape")closeStory();
+ else if(e.key==="Tab"){const f=[$("#storyClose"),$("#storyPrev"),$("#storyPng"),$("#storyNext")];
+  const i=f.indexOf(document.activeElement);
+  if(e.shiftKey&&(i<=0)){e.preventDefault();f[f.length-1].focus()}
+  else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
 // --- Confetti (tiny, dependency-free): rain + physics bursts ---
 const CONFETTI_COLORS=["#00dc82","#0aa6ff","#7c3aed","#ffb020","#ff4ecd","#ffffff"];
 let confettiParts=[],confettiRunning=false;

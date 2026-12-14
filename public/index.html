@@ -1,13 +1,29 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Application Wrapped 2026 — Your job search, wrapped</title><meta name="description" content="Your job search, wrapped. Tap through your year: applications, tracks, archetype, percentile and a 2027 prediction. Save to Netlify Database, share one link.">
-<meta property="og:title" content="Application Wrapped 2026"><meta property="og:description" content="Your job search, wrapped — a shareable year-in-review for job seekers.">
+<meta name="theme-color" content="#0b1020"><meta name="author" content="Lleyton Magama">
+<link rel="canonical" href="https://application-wrapped-2026.netlify.app/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Application Wrapped 2026">
+<meta property="og:url" content="https://application-wrapped-2026.netlify.app/">
+<meta property="og:title" content="Application Wrapped 2026 — Your job search, wrapped">
+<meta property="og:description" content="63 applications in a day. Four tracks. One archetype. Tap through a real 2026 job-search story, get your AI roast and 2027 prediction, then wrap your own.">
+<meta property="og:image" content="https://application-wrapped-2026.netlify.app/og-image.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Application Wrapped 2026 — Your job search, wrapped. 63 apps, 4 tracks, 1 archetype, AI roast inside.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Application Wrapped 2026 — Your job search, wrapped">
+<meta name="twitter:description" content="63 applications in a day. Four tracks. One archetype. Tap through the story, get the AI roast, wrap your own search.">
+<meta name="twitter:image" content="https://application-wrapped-2026.netlify.app/og-image.png">
+<meta name="twitter:image:alt" content="Application Wrapped 2026 — Your job search, wrapped.">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="stylesheet" href="/styles.css"></head><body>
+<a class="skip" href="#main">Skip to your Wrapped</a>
 <div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
 <div class="grain" aria-hidden="true"></div>
 <span class="shape s1" aria-hidden="true">🎁</span><span class="shape s2" aria-hidden="true">✨</span><span class="shape s3" aria-hidden="true">🚀</span><span class="shape s4" aria-hidden="true">🏆</span><span class="shape s5" aria-hidden="true">⭐</span>
 <header><div class="brand">🎁 Application Wrapped <span>2026</span></div><a href="https://www.netlify.com/unwrapped/" target="_blank" rel="noreferrer">Netlify Unwrapped · Track 2</a></header>
 <div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
-<main>
+<main id="main">
 <section class="hero"><span class="sticker k1" aria-hidden="true">63 apps · 1 day 🔥</span><span class="sticker k2" aria-hidden="true">4 tracks 🎯</span><span class="sticker k3" aria-hidden="true">AI roast inside 🤖</span><p class="eyebrow">YEAR IN REVIEW · FOR JOB SEEKERS</p><h1><span class="line">Your job</span><span class="line">search, <em>wrapped.</em></span></h1>
 <p class="sub">63 applications in a day. Four tracks. One archetype. Tap through a real 2026 search story, get your AI roast and 2027 prediction, then wrap your own — saved to Netlify Database, shareable with one link.</p>
 <div class="actions"><button id="storyBtn" class="primary big">▶ Play the Wrapped story</button><button id="realBtn">See the real sample</button><button id="demoBtn">Demo data</button><button id="ownBtn">Use my numbers ↓</button></div>
@@ -48,8 +64,8 @@
 <label>Proudest moment<input name="proud" maxlength="180" placeholder="Shipped something real"></label>
 <label>Hardest lesson<input name="lesson" maxlength="180" placeholder="Fresh postings beat stale ones"></label>
 </form>
-<details><summary>Import JSON / CSV</summary>
-<p>Paste <code>{"applications":120,"interviews":9,"offers":1,"tracks":{"swe":60,"ml":30}}</code> or a CSV with those headers.</p>
+<details><summary>Import JSON / CSV — incl. OfferFlow export</summary>
+<p><b>OfferFlow / tracker CSV:</b> paste one row per application (<code>company,role,status,date_applied,referral_used</code>) and it aggregates into your Wrapped in your browser — nothing uploads. Or paste a summary: <code>{"applications":120,"interviews":9,"offers":1,"tracks":{"swe":60,"ml":30}}</code> or a CSV with those headers.</p>
 <textarea id="importText" rows="4" placeholder='{"name":"Ada","applications":120,"responses":30,"interviews":9,"offers":1,"rejections":80,"referrals":5,"months":7}'></textarea>
 <button id="importBtn">Import</button> <span id="importMsg"></span></details>
 <div class="actions wrap">
@@ -72,12 +88,12 @@
 <div class="ticker alt" aria-hidden="true"><div class="ticker-track" id="tickerTrack2"></div></div>
 <footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Netlify Database + AI Gateway · #NetlifyUnwrapped</footer>
 
-<div id="story" hidden role="dialog" aria-label="Wrapped story">
+<div id="story" hidden role="dialog" aria-modal="true" aria-label="Wrapped story" aria-describedby="storyHint">
 <div class="story-bars" id="storyBars"></div>
 <button id="storyClose" aria-label="Close story">✕</button>
-<div class="story-slide" id="storySlide"></div>
+<div class="story-slide" id="storySlide" aria-live="polite"></div>
 <div class="story-nav"><button id="storyPrev">← Back</button><button id="storyPng">Download this slide PNG</button><button id="storyNext" class="primary">Next →</button></div>
-<p class="story-hint">Tap right side / → key to advance</p>
+<p class="story-hint" id="storyHint">Tap right side or press → to advance · ← back · Home/End first/last slide · Esc to close</p>
 </div>
 <canvas id="confetti" hidden></canvas>
 <canvas id="canvas" width="1080" height="1350" hidden></canvas>

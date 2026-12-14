@@ -59,11 +59,71 @@ export function compute(raw){const d=normalize(raw);const pct=(a,b)=>b?Math.roun
  offerRate:pct(d.offers,Math.max(d.interviews,1)),perMonth:Math.round(d.applications/d.months),
  persona,insights,trackShares,trackTotal,topTrack,percentile,badges,
  funnel:[{label:"Applied",value:d.applications},{label:"Responses",value:d.responses},{label:"Interviews",value:d.interviews},{label:"Offers",value:d.offers}]}}
+// --- OfferFlow / tracker CSV preset ---
+// OfferFlow exports one row per application: company, role, status,
+// date_applied, referral_used, location, job_url... (aliases tolerated).
+// We aggregate rows into Wrapped numbers entirely in the browser.
+const HEADER_ALIASES={company:"company",employer:"company",organization:"company",organisation:"company",
+ role:"role",title:"role",jobtitle:"role",position:"role",job:"role",status:"status",stage:"status",
+ dateapplied:"date_applied",applieddate:"date_applied",applicationdate:"date_applied",date:"date_applied",
+ referralused:"referral",referral:"referral",referred:"referral",location:"location",city:"location",
+ name:"name",applications:"applications",responses:"responses",interviews:"interviews",offers:"offers",
+ rejections:"rejections",referrals:"referrals",months:"months",streak:"streak",bestday:"bestDay",
+ swe:"swe",ml:"ml",ds:"ds",security:"security",toprole:"topRole",dreamcompany:"dreamCompany",proud:"proud",lesson:"lesson"};
+const normHead=h=>HEADER_ALIASES[String(h).toLowerCase().replace(/[^a-z0-9]/g,"")]||null;
+// Small RFC-4180-ish CSV parser: quoted fields, embedded commas/newlines, "" escapes.
+export function parseCsvRows(text){
+ const rows=[];let row=[],field="",quoted=false;
+ for(let i=0;i<text.length;i++){const ch=text[i];
+  if(quoted){if(ch==='"'){if(text[i+1]==='"'){field+='"';i++}else quoted=false}else field+=ch}
+  else if(ch==='"'&&field==="")quoted=true;
+  else if(ch===","){row.push(field);field=""}
+  else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field);field="";if(row.some(v=>v.trim()!==""))rows.push(row);row=[]}
+  else field+=ch}
+ row.push(field);if(row.some(v=>v.trim()!==""))rows.push(row);return rows}
+function trackForRole(role){const r=String(role||"").toLowerCase();
+ if(/security|appsec|soc\b|threat|detection|cyber/.test(r))return"security";
+ if(/machine learning|\bml\b|\bai\b|deep learning|nlp|computer vision/.test(r))return"ml";
+ if(/data scien|data analyst|analytics|data engineer/.test(r))return"ds";
+ return"swe"}
+export function aggregateTrackerRows(rows){
+ const d={applications:rows.length,responses:0,interviews:0,offers:0,rejections:0,referrals:0,
+  tracks:{swe:0,ds:0,ml:0,security:0},topRole:"",dreamCompany:""};
+ const roleCounts={},dayCounts={};let minDay=null,maxDay=null;
+ for(const row of rows){
+  const status=String(row.status||"applied").toLowerCase();
+  const responded=/response|screen|assessment|\boa\b|interview|final|offer|reject/.test(status);
+  if(responded)d.responses++;
+  if(/interview|final/.test(status))d.interviews++;
+  if(/offer/.test(status))d.offers++;
+  if(/reject/.test(status))d.rejections++;
+  if(/^(true|yes|y|1)$/i.test(String(row.referral||"").trim()))d.referrals++;
+  d.tracks[trackForRole(row.role)]++;
+  if(row.role)roleCounts[row.role]=(roleCounts[row.role]||0)+1;
+  const day=String(row.date_applied||"").slice(0,10);
+  if(/^\d{4}-\d{2}-\d{2}$/.test(day)){dayCounts[day]=(dayCounts[day]||0)+1;
+   if(!minDay||day<minDay)minDay=day;if(!maxDay||day>maxDay)maxDay=day}}
+ d.topRole=Object.entries(roleCounts).sort((a,b)=>b[1]-a[1])[0]?.[0]||"";
+ d.bestDay=Math.max(0,...Object.values(dayCounts));
+ // Longest consecutive-day applying streak + months spanned.
+ const days=Object.keys(dayCounts).sort();let streak=days.length?1:0,run=1;
+ for(let i=1;i<days.length;i++){const gap=(Date.parse(days[i])-Date.parse(days[i-1]))/864e5;
+  run=gap===1?run+1:1;streak=Math.max(streak,run)}
+ d.streak=streak;
+ d.months=minDay&&maxDay?Math.max(1,Math.round((Date.parse(maxDay)-Date.parse(minDay))/864e5/30.44)+1):1;
+ return normalize(d)}
 export function parseImport(text){text=String(text||"").trim();if(!text)throw new Error("Paste JSON or CSV first.");
- if(text.startsWith("{"))return normalize(JSON.parse(text));
- const lines=text.split(/\r?\n/).filter(Boolean);const head=lines[0].split(",").map(h=>h.trim());
- if(lines.length<2)throw new Error("CSV needs a header row and one data row.");
- const vals=lines[1].split(",").map(v=>v.trim().replace(/^"|"$/g,""));const obj={};head.forEach((h,i)=>obj[h]=vals[i]);return normalize(obj)}
+ if(text.startsWith("{")){const j=JSON.parse(text);
+  if(Array.isArray(j.applications))return aggregateTrackerRows(j.applications.map(r=>{
+   const o={};for(const[k,v]of Object.entries(r)){const h=normHead(k);if(h)o[h]=v}return o}));
+  return normalize(j)}
+ const rows=parseCsvRows(text);
+ if(rows.length<2)throw new Error("CSV needs a header row and at least one data row.");
+ const head=rows[0].map(normHead);
+ const objs=rows.slice(1).map(vals=>{const o={};head.forEach((h,i)=>{if(h&&o[h]===undefined)o[h]=(vals[i]||"").trim()});return o});
+ // One row per application (OfferFlow/tracker export) vs one summary row.
+ if(head.includes("company")&&head.includes("role"))return aggregateTrackerRows(objs);
+ return normalize(objs[0])}
 export function summaryText(c){return `My Application Wrapped 2026: ${c.applications} applications, ${c.interviews} interviews, ${c.offers} offers. Persona: ${c.persona}. Top ${100-c.percentile}% by volume (illustrative benchmark). ${c.lesson} #NetlifyUnwrapped`}
 
 // --- Archetype engine: personality from behaviour, not just volume ---
