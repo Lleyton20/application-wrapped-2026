@@ -2,8 +2,12 @@ import {DEMO,REAL_SAMPLE,compute,normalize,parseImport,summaryText,archetypeFor,
 const $=s=>document.querySelector(s), form=$("#form"); let current=compute(REAL_SAMPLE);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
-function countUp(el,target){if(reduced||target<2){el.textContent=target;return}const t0=performance.now();
- const tick=t=>{const p=Math.min(1,(t-t0)/700);el.textContent=Math.round(target*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+// Spring count-up: overshoots the target, then settles (elastic-out).
+function countUp(el,target){if(reduced||target<2){el.textContent=target;return}const t0=performance.now(),dur=1100;
+ const elastic=p=>p===0?0:p===1?1:Math.pow(2,-9*p)*Math.sin((p*9-.75)*(2*Math.PI/3))+1;
+ const tick=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.max(0,Math.round(target*elastic(p)));
+  el.style.transform=p<1?`scale(${1+Math.sin(p*Math.PI)*.22}) rotate(${Math.sin(p*Math.PI*2)*3}deg)`:"";
+  if(p<1)requestAnimationFrame(tick);else{el.textContent=target;el.style.transform=""}};requestAnimationFrame(tick)}
 function render(c){current=c;const a=archetypeFor(c),p=predict2027(c);
  const tag=c.sample?"REAL SAMPLE · ANONYMIZED AGGREGATE":c.demo?"DEMO DATA":"APPLICATION WRAPPED 2026";
  $("#card").innerHTML=`
@@ -53,11 +57,12 @@ $("#aiBtn").onclick=async()=>{const out=$("#aiOut");out.innerHTML="<p class='not
  }catch(e){out.innerHTML=`<p class="note">Insights unavailable here (${esc(e.message)}). Deploy on Netlify to enable AI Gateway.</p>`}};
 // --- Story mode ---
 let slides=[],slideIdx=0;
-function showSlide(i){slideIdx=Math.max(0,Math.min(slides.length-1,i));const s=slides[slideIdx];
+function showSlide(i){const next=Math.max(0,Math.min(slides.length-1,i)),dir=next>=slideIdx?1:-1;slideIdx=next;const s=slides[slideIdx];
  $("#storyBars").innerHTML=slides.map((_,j)=>`<i class="${j<=slideIdx?"on":""}"></i>`).join("");
  const el=$("#storySlide");el.style.setProperty("--accent",s.accent);
  el.innerHTML=`<p class="kicker">${esc(s.kicker)}</p><h2>${esc(s.title)}</h2><div class="big">${esc(s.big)}</div><p class="unit">${esc(s.unit)}</p><p class="body">${esc(s.body)}</p>`;
- el.classList.remove("pop");void el.offsetWidth;el.classList.add("pop");
+ el.classList.remove("pop","pop-back");void el.offsetWidth;el.classList.add(dir>=0?"pop":"pop-back");
+ if(!reduced&&slideIdx>0&&slideIdx<slides.length-1)confettiBurst(innerWidth*(dir>0?.82:.18),innerHeight*.3,26);
  $("#storyNext").textContent=slideIdx===slides.length-1?"Finish 🎉":"Next →";
  if(slideIdx===slides.length-1)confetti();}
 $("#storyBtn").onclick=()=>{slides=buildSlides(current);$("#story").hidden=false;document.body.style.overflow="hidden";showSlide(0)};
@@ -70,17 +75,33 @@ addEventListener("keydown",e=>{if($("#story").hidden)return;
  if(e.key==="ArrowRight"||e.key===" ")showSlide(slideIdx+1);
  if(e.key==="ArrowLeft")showSlide(slideIdx-1);
  if(e.key==="Escape")closeStory();});
-// --- Confetti (tiny, dependency-free) ---
-function confetti(){if(reduced)return;const cv=$("#confetti"),x=cv.getContext("2d");
- cv.hidden=false;cv.width=innerWidth;cv.height=innerHeight;
- const colors=["#00dc82","#0aa6ff","#7c3aed","#ffb020","#ffffff"];
- const parts=Array.from({length:140},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,
-  w:6+Math.random()*7,h:8+Math.random()*10,vy:2.4+Math.random()*3.4,vx:-1.6+Math.random()*3.2,
-  rot:Math.random()*Math.PI,vr:-.12+Math.random()*.24,c:colors[Math.floor(Math.random()*colors.length)]}));
- const t0=performance.now();
- (function frame(t){x.clearRect(0,0,cv.width,cv.height);
-  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
-  if(t-t0<2600)requestAnimationFrame(frame);else cv.hidden=true})(t0)}
+// --- Confetti (tiny, dependency-free): rain + physics bursts ---
+const CONFETTI_COLORS=["#00dc82","#0aa6ff","#7c3aed","#ffb020","#ff4ecd","#ffffff"];
+let confettiParts=[],confettiRunning=false;
+function confettiLoop(){if(confettiRunning)return;confettiRunning=true;
+ const cv=$("#confetti"),x=cv.getContext("2d");cv.hidden=false;cv.width=innerWidth;cv.height=innerHeight;
+ (function frame(){x.clearRect(0,0,cv.width,cv.height);
+  confettiParts=confettiParts.filter(p=>p.y<cv.height+40&&p.life>0);
+  for(const p of confettiParts){p.vy+=p.g;p.vx*=.99;p.x+=p.vx+Math.sin(p.rot*3)*.8;p.y+=p.vy;p.rot+=p.vr;p.life--;
+   x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillStyle=p.c;x.globalAlpha=Math.min(1,p.life/40);
+   if(p.shape===0)x.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+   else if(p.shape===1){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}
+   else{x.beginPath();for(let i=0;i<5;i++){const a=i*2*Math.PI/5-Math.PI/2;x[i?"lineTo":"moveTo"](Math.cos(a)*p.w*.7,Math.sin(a)*p.w*.7)}x.closePath();x.fill()}
+   x.restore()}
+  if(confettiParts.length)requestAnimationFrame(frame);
+  else{cv.hidden=true;confettiRunning=false}})()}
+function spawn(n,make){for(let i=0;i<n;i++)confettiParts.push(make());confettiLoop()}
+function confetti(){if(reduced)return;
+ spawn(170,()=>({x:Math.random()*innerWidth,y:-30-Math.random()*innerHeight*.45,
+  w:6+Math.random()*8,h:8+Math.random()*11,vy:2.2+Math.random()*3.4,vx:-1.8+Math.random()*3.6,g:.045,
+  rot:Math.random()*Math.PI,vr:-.14+Math.random()*.28,shape:Math.floor(Math.random()*3),life:260,
+  c:CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)]}))}
+function confettiBurst(cx,cy,n=70){if(reduced)return;
+ spawn(n,()=>{const a=Math.random()*Math.PI*2,sp=3+Math.random()*9;
+  return{x:cx,y:cy,w:6+Math.random()*8,h:8+Math.random()*10,
+   vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,g:.24,rot:Math.random()*Math.PI,vr:-.3+Math.random()*.6,
+   shape:Math.floor(Math.random()*3),life:130,
+   c:CONFETTI_COLORS[Math.floor(Math.random()*CONFETTI_COLORS.length)]}})}
 // --- PNG export: full card + per-slide ---
 function wrapText(x,text,px,py,maxW,lh,maxLines=4){const words=String(text).split(" ");let line="",lines=0;
  for(const w of words){if(x.measureText(line+" "+w).width>maxW&&line){x.fillText(line,px,py);py+=lh;line=w;if(++lines>=maxLines)return py}else line=line?line+" "+w:w}
@@ -119,3 +140,32 @@ async function loadGallery(){const out=$("#galleryOut");
  if(id){try{const r=await fetch(`/.netlify/functions/wrapped?id=${encodeURIComponent(id)}`);const d=await r.json();
   if(r.ok){fillForm(normalize(d.wrapped));render(compute(d.wrapped));$("#modeNote").textContent="Loaded a shared Wrapped from Netlify Database.";loadGallery();return}}catch{}}
  fillForm(REAL_SAMPLE);render(compute(REAL_SAMPLE));loadGallery()})();
+
+// --- Crazy UI FX: marquee tickers, 3D tilt, cursor sparkles, button bursts ---
+(()=>{const items=["🎁 APPLICATION WRAPPED 2026","63 APPS · 1 DAY 🔥","4 TRACKS 🎯","YOUR ARCHETYPE AWAITS 🎭",
+ "AI ROAST INSIDE 🤖","2027 PREDICTION 🔮","SAVE · SHARE · FLEX 🏆","NETLIFY DATABASE + AI GATEWAY ⚡"];
+ const html=items.map(t=>`<span>${t}</span><span>✦</span>`).join("");
+ for(const id of["#tickerTrack","#tickerTrack2"]){const el=$(id);if(el)el.innerHTML=html+html}
+ if(reduced)return;
+ const fine=matchMedia("(pointer: fine)").matches;
+ // 3D tilt with spring-back (desktop only; transform cleared on leave so CSS hover rules resume)
+ if(fine)for(const sel of["#card",".panel",".cols div"]){
+  document.querySelectorAll(sel).forEach(el=>{
+   el.addEventListener("pointermove",e=>{const r=el.getBoundingClientRect(),
+     px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;
+     el.style.transition="transform .12s ease-out";
+     el.style.transform=`rotateX(${(-py*7).toFixed(2)}deg) rotateY(${(px*9).toFixed(2)}deg) translateY(-4px) scale(1.012)`});
+   el.addEventListener("pointerleave",()=>{el.style.transition="transform .9s cubic-bezier(.34,1.8,.4,1)";el.style.transform=""})})}
+ // Cursor sparkle trail (throttled, desktop only)
+ if(fine){let last=0;const glyphs=["✦","✨","⭐","💫"];
+  addEventListener("pointermove",e=>{const now=performance.now();if(now-last<70)return;last=now;
+   const s=document.createElement("span");s.className="sparkle";s.textContent=glyphs[Math.floor(Math.random()*glyphs.length)];
+   s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";document.body.appendChild(s);
+   setTimeout(()=>s.remove(),920)},{passive:true})}
+ // Confetti burst from every primary-button tap
+ document.querySelectorAll("button.primary").forEach(b=>b.addEventListener("click",e=>{
+  const r=b.getBoundingClientRect();
+  confettiBurst(e.clientX||r.left+r.width/2,e.clientY||r.top+r.height/2,44)}));
+ // Welcome burst once the hero lands
+ setTimeout(()=>confettiBurst(innerWidth*.5,innerHeight*.32,90),650);
+})();

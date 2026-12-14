@@ -7,6 +7,7 @@ Built by **Lleyton Magama** for [Netlify Unwrapped](https://www.netlify.com/unwr
 ## Why it hits
 - **Starts with a real search, not fake demo data.** The default card is an anonymized aggregate from a real Dec 2026 campaign: **63 applications in one day across Software Engineering (14), ML/AI (21), Data Science (14) and Security (14)**, each verified open and eligibility-checked. Outcomes still pending are shown as pending — nothing invented. Clearly-labeled demo data is one click away.
 - **Story mode** — 8 tap-through slides with progress bars, keyboard/tap navigation, confetti finale, and a downloadable PNG per slide.
+- **Bouncy crazy UI** — spring-physics animations with overshoot everywhere: animated gradient-mesh/blob background, floating stickers, marquee tickers, giant outlined display type, neo-brutalist + glass cards with 3D tilt, elastic count-ups, directional slide transitions, confetti bursts and a cursor sparkle trail (all disabled under `prefers-reduced-motion`; tilt/sparkles desktop-only).
 - **Archetype engine** — behaviour-based personalities (The Volume Sniper, Four-Track Explorer, Referral Royalty, Rejection-Proof…) with a strength and a watch-out.
 - **Honest stats** — percentile and compare-vs-average use a labeled illustrative benchmark (~25 applications = typical seeker); the 2027 prediction is projected from your own funnel rates (pace-capped) and says so.
 - **Public gallery / leaderboard** of saved Wraps (aggregates only).

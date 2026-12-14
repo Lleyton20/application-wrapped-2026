@@ -2,9 +2,13 @@
 <title>Application Wrapped 2026 — Your job search, wrapped</title><meta name="description" content="Your job search, wrapped. Tap through your year: applications, tracks, archetype, percentile and a 2027 prediction. Save to Netlify Database, share one link.">
 <meta property="og:title" content="Application Wrapped 2026"><meta property="og:description" content="Your job search, wrapped — a shareable year-in-review for job seekers.">
 <link rel="stylesheet" href="/styles.css"></head><body>
+<div class="bg" aria-hidden="true"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div></div>
+<div class="grain" aria-hidden="true"></div>
+<span class="shape s1" aria-hidden="true">🎁</span><span class="shape s2" aria-hidden="true">✨</span><span class="shape s3" aria-hidden="true">🚀</span><span class="shape s4" aria-hidden="true">🏆</span><span class="shape s5" aria-hidden="true">⭐</span>
 <header><div class="brand">🎁 Application Wrapped <span>2026</span></div><a href="https://www.netlify.com/unwrapped/" target="_blank" rel="noreferrer">Netlify Unwrapped · Track 2</a></header>
+<div class="ticker" aria-hidden="true"><div class="ticker-track" id="tickerTrack"></div></div>
 <main>
-<section class="hero"><p class="eyebrow">YEAR IN REVIEW · FOR JOB SEEKERS</p><h1>Your job search,<br><em>wrapped.</em></h1>
+<section class="hero"><span class="sticker k1" aria-hidden="true">63 apps · 1 day 🔥</span><span class="sticker k2" aria-hidden="true">4 tracks 🎯</span><span class="sticker k3" aria-hidden="true">AI roast inside 🤖</span><p class="eyebrow">YEAR IN REVIEW · FOR JOB SEEKERS</p><h1><span class="line">Your job</span><span class="line">search, <em>wrapped.</em></span></h1>
 <p class="sub">63 applications in a day. Four tracks. One archetype. Tap through a real 2026 search story, get your AI roast and 2027 prediction, then wrap your own — saved to Netlify Database, shareable with one link.</p>
 <div class="actions"><button id="storyBtn" class="primary big">▶ Play the Wrapped story</button><button id="realBtn">See the real sample</button><button id="demoBtn">Demo data</button><button id="ownBtn">Use my numbers ↓</button></div>
 <p class="note" id="modeNote">Showing a real, anonymized 2026 search (aggregate counts only, outcomes pending). Your numbers stay in your browser until you choose “Save &amp; share”.</p></section>
@@ -64,7 +68,9 @@
 <div><b>2 · AI roast</b><p>A Netlify Function calls <b>Netlify AI Gateway</b> for insights and next moves — with an honest built-in fallback.</p></div>
 <div><b>3 · Save &amp; share</b><p>“Save &amp; share” stores your Wrapped in <b>Netlify Database</b> (Postgres) and returns a <code>?id=</code> link + a spot on the public leaderboard.</p></div>
 </div></section>
-</main><footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Netlify Database + AI Gateway · #NetlifyUnwrapped</footer>
+</main>
+<div class="ticker alt" aria-hidden="true"><div class="ticker-track" id="tickerTrack2"></div></div>
+<footer>Built by Lleyton Magama for Netlify Unwrapped Track 2 (Year in Review) · Netlify Database + AI Gateway · #NetlifyUnwrapped</footer>
 
 <div id="story" hidden role="dialog" aria-label="Wrapped story">
 <div class="story-bars" id="storyBars"></div>
